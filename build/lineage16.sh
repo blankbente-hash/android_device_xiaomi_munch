@@ -22,6 +22,7 @@ fi
 if [ "${1:-all}" = sync ]; then exit 0; fi
 test "$(git -C device/linaro/dragonboard rev-parse HEAD)" = 52d8d570f0128a1a73370dc60451913c4893256c
 (cd "$v" && grep '  firmware/' inputs.sha256 | grep -vE 'a650_zap\.(b[0-9]+|mdt)$' | sha256sum -c -)
+bash "$v/fetch-mesa.sh"
 source build/envsetup.sh
 source vendor/lineage/vars/aosp_target_release
 lunch "lineage_munch-${aosp_target_release}-userdebug"
