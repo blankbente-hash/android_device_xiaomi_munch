@@ -1,0 +1,15 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	model = "Qualcomm Technologies, Inc. xiaomi munch";
+	compatible = "qcom,kona-mtp", "qcom,kona", "qcom,mtp";
+	qcom,board-id = <0x32 0x00>;
+
+	fragment@0 {
+		target = <&soc>;
+		__overlay__ {
+			munch-6-6-phase1 = "okay";
+		};
+	};
+};
