@@ -1,3 +1,5 @@
-# Merge into the development product's vendor/etc/ueventd.rc.
+# Linux 6.6 DRM and panel nodes
 /dev/dri/card0           0660 system graphics
 /dev/dri/renderD128      0666 system graphics
+/sys/class/backlight/ae94000.dsi.0 bl_power 0664 system graphics
+/sys/class/backlight/ae94000.dsi.0 brightness 0664 system graphics

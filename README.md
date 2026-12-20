@@ -1,3 +1,5 @@
+> **Android 16 branch**  See [the LineageOS build notes](README.lineage.md). The Android 17 notes below describe the earlier trial.
+
 # POCO F4 (munch) · Android 17 device integration
 
 This tree assembles a V44 laboratory boot environment for a Snapdragon 870

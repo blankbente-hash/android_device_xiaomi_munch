@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+import /vendor/etc/init/hw/init.munch.usb.rc
+
+on early-init
+    setprop sys.usb.controller a600000.usb
+
+on fs
+    mount_all /vendor/etc/fstab.munch --early
+
+on late-fs
+    mount_all /vendor/etc/fstab.munch --late

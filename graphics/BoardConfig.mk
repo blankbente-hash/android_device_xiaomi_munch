@@ -1,4 +1,4 @@
-# Include from the mainline munch BoardConfig.mk in an Android 17 tree.
+# Include from the mainline munch BoardConfig.mk in an Android 16 tree.
 # The Linaro shared fragments provide DRM HWC and Mesa build integration.
 TARGET_BUILD_MESA := true
 TARGET_USES_VULKAN := true
