@@ -1,92 +1,79 @@
-> **Android 16 branch**  See [the LineageOS build notes](README.lineage.md). The Android 17 notes below describe the earlier trial.
+# Device tree for POCO F4 (munch) · LineageOS 23.2 (Android 16)
 
-# POCO F4 (munch) · Android 17 device integration
+This device tree defines the unofficial `lineage_munch` product for the
+Snapdragon 870 POCO F4. It builds Android 16 with Linux 6.6.144 from source.
 
-This tree assembles a V44 laboratory boot environment for a Snapdragon 870
-POCO F4. It contains first-stage init, configuration fragments, offline
-packing tools and host checks. It requires a matching installed PenguinOS
-layout and external inputs. It does not define a standalone AOSP lunch target.
+**Development build.** Recovery has displayed on the phone. A normal boot into
+Android remains unverified for this source revision. The build uses test keys,
+software KeyMint and software Gatekeeper. Back up the phone before testing.
+The Android 16 fstab allows formatting userdata and metadata.
 
-| Checkout | Branch | Contents |
+## Build the ROM
+
+Use the same `lineage-23.2-munch-6.6` branch for all three repositories.
+The Android platform branch is `lineage-23.2`.
+
+| Repository | Checkout path | Role |
 | --- | --- | --- |
-| [Kernel](https://github.com/blankbente-hash/android_kernel_xiaomi_sm8250/tree/munch-6.6) | munch-6.6 | Linux 6.6.144, [board DTS](https://github.com/blankbente-hash/android_kernel_xiaomi_sm8250/blob/munch-6.6/arch/arm64/boot/dts/qcom/sm8250-xiaomi-munch.dts), drivers and config |
-| This device repository | android-17 | Init, RAM disks, DT overlay, boot images and graphics build fragments |
-| [Vendor](https://github.com/blankbente-hash/android_vendor_xiaomi_munch/tree/android-17) | android-17 | Vendor staging, hardware interface sources, policy and input checksums |
+| [Device](https://github.com/blankbente-hash/android_device_xiaomi_munch/tree/lineage-23.2-munch-6.6) | `device/xiaomi/munch` | Product, partitions, init and recovery |
+| [Vendor](https://github.com/blankbente-hash/android_vendor_xiaomi_munch/tree/lineage-23.2-munch-6.6) | `vendor/xiaomi/munch` | Hardware services, firmware and SELinux policy |
+| [Kernel](https://github.com/blankbente-hash/android_kernel_xiaomi_sm8250/tree/lineage-23.2-munch-6.6) | `kernel/xiaomi/sm8250` | ARM64 kernel, drivers and device tree |
 
-## Boot model and limitations
+### 1. Check out the project
 
-[First-stage init](first_stage.c) checks for slot A and a configured serial.
-It uses read-only mappings of the slot B system, system_ext, product, vendor
-and ODM partitions. Data, metadata and the trial vendor changes live in RAM
-and disappear at reboot. The packer targets a specific partition layout and
-ROM revision. Keep the geometry, snapshot, digest and device checks enabled.
-
-Earlier trials reached Android setup with working touch. The V44 camera
-experiment is still under development. Brightness changes have caused
-flicker, audio is stubbed, and USB charging may not sustain the phone.
-Software KeyMint and Gatekeeper are for empty lab data only. Avoid personal
-accounts, real credentials and sensitive data. The graphics configuration
-sets fixed test radio addresses, so isolate test units from one another.
-
-## Prepare a local workspace
-
-Use a Linux x86-64 host with Bash, Python 3.10+, Git, make, LLVM/Clang, LLD,
-bc, flex, bison, libelf and OpenSSL headers, dtc, cpio, gzip, e2fsprogs,
-binutils, bsdtar, curl, protoc, mkbootimg, unpack_bootimg and avbtool.
-The scripts expect Android NDK 27.2.12479018 and build-tools 36.0.0 under
-`$HOME/Android/Sdk`. PyUSB is optional for the receive-only console.
-
-Use [local_manifest.xml](local_manifest.xml) in a compatible repo client
-with no conflicting project paths, or clone the three private repositories
-as siblings. From the parent of the sibling checkouts, run
+Start in a fresh directory on an x86-64 Linux build host with Git and access
+to the three private repositories. Run these commands as a regular user.
 
 ```bash
-python3 android_device_xiaomi_munch/assemble.py \
-    --kernel android_kernel_xiaomi_sm8250 \
-    --vendor android_vendor_xiaomi_munch --out munch-lab
-cd munch-lab
-./android/build_support.sh
-./android/build_kernel.sh
+mkdir -p "$HOME/lineage-munch"
+cd "$HOME/lineage-munch"
+branch=lineage-23.2-munch-6.6
+git clone -b "$branch" https://github.com/blankbente-hash/android_device_xiaomi_munch.git device/xiaomi/munch
+git clone -b "$branch" https://github.com/blankbente-hash/android_vendor_xiaomi_munch.git vendor/xiaomi/munch
+git clone -b "$branch" https://github.com/blankbente-hash/android_kernel_xiaomi_sm8250.git kernel/xiaomi/sm8250
 ```
 
-The assembler takes a fresh directory outside all three checkouts, copies
-the two source lists into `android/` and links the kernel checkout. Reassemble
-in a fresh directory after editing either source list. Kernel output stays
-under `android/out/`. The support script generates the empty overlay, DTBO
-container and minimal boot ramdisk.
-
-## Local inputs and image validation
-
-1. Supply matching offline ext4 images named `system.img`, `system_ext.img`,
-   `product.img`, `vendor.img` and `odm.img` under
-   `$HOME/.cache/munch-caf-build/caf_build/`. Run `./android/extract_refs.sh`.
-2. Place the paired text reports for metadata slots 0 and 1 from the same
-   installed ROM in `android/logs/lpdump0.txt` and `android/logs/lpdump1.txt`.
-   [prepare.py](prepare.py) requires active slot B, consistent mappings and
-   no pending update or snapshot.
-3. Populate the [vendor input list](https://github.com/blankbente-hash/android_vendor_xiaomi_munch/blob/android-17/inputs.sha256)
-   following the vendor README. Keep blobs, extracted ROM files and firmware
-   outside the repositories. The commands below derive the wireless checksum
-   list from the same manifest.
-4. Run the following from `munch-lab`. The policy checker may download
-   checksum-pinned Debian tools locally. Use a dummy serial for offline
-   validation. A real build must use the intended handset's exact serial.
+On a **dedicated Ubuntu 24.04 guest**, review [setup-ubuntu.sh](build/setup-ubuntu.sh)
+before running it once. It installs packages with sudo, changes the user's
+global Git settings and can allocate a 48 GiB swap file.
 
 ```bash
-set -eu
-inputs=../android_vendor_xiaomi_munch/inputs.sha256
-sha256sum --quiet -c "$inputs"
-sed -n -E 's@^([a-f0-9]{64}  )firmware/((ath11k|qca)/.*)$@\1\2@p' "$inputs" > firmware/phase3.sha256
-./android/check_policy.sh
-MUNCH_SERIAL=LABTEST01 ./android/pack_graphics_trial.sh
-python3 android/graphics/prebuilt/validate_aidl.py
+bash device/xiaomi/munch/build/setup-ubuntu.sh
 ```
 
-The output directory `android/images-graphics-aidl-v44/` contains boot.img,
-a five-minute vendor_boot.img and vendor_boot-untimed.img. The serial is
-compiled into first-stage init. Treat generated files as private. Packaging
-does not flash a phone. The original lab also used device-specific bootloader
-and partition prerequisites. No flashing or slot-switch scripts are included.
+### 2. Stage private inputs
 
-See [credits and source notices](NOTICE.md). For contributions, include
-the affected revisions, validation commands and sanitized results.
+Follow the [vendor instructions](https://github.com/blankbente-hash/android_vendor_xiaomi_munch/tree/lineage-23.2-munch-6.6#stage-private-inputs) to
+supply the proprietary files and firmware. These files are required for the
+build and are excluded from Git.
+
+### 3. Sync and compile
+
+From the same source root, run the [build script](build/lineage16.sh).
+
+```bash
+bash device/xiaomi/munch/build/lineage16.sh
+```
+
+The script initializes the LineageOS manifest, adds the pinned Linaro project
+from [local_manifest.xml](local_manifest.xml), syncs sources and verifies inputs.
+It reads the release name from LineageOS, selects the `lineage_munch` userdebug
+target and runs `m -j3 bacon`. The first build used `lineage_munch-bp4a-userdebug`.
+
+For a retry in an already synced tree, keep `out/` and use the build-only mode.
+
+```bash
+bash device/xiaomi/munch/build/lineage16.sh build
+```
+
+Find the ROM ZIP and boot images under `out/target/product/munch/`.
+Verify the outputs from the source root with `sha256sum -c "$HOME/munch-output.sha256"`.
+
+## Credits
+
+The LineageOS Project supplies the OS and build infrastructure, the original
+[device product](https://github.com/LineageOS/android_device_xiaomi_munch/tree/5106fab34a20eaece6178232c93c40eb404ac868)
+and [board settings](https://github.com/LineageOS/android_device_xiaomi_sm8250-common/tree/da4ba935256abcc07973fb17d6b7729058fc9f9b).
+Hardware integration draws on AOSP and
+[Linaro's SM8x50 and DRM files](https://android.googlesource.com/device/linaro/dragonboard/+/52d8d570f0128a1a73370dc60451913c4893256c/).
+See the [device notices](NOTICE.md), [vendor notices](https://github.com/blankbente-hash/android_vendor_xiaomi_munch/blob/lineage-23.2-munch-6.6/NOTICE.md) and [kernel history](https://github.com/blankbente-hash/android_kernel_xiaomi_sm8250/blob/lineage-23.2-munch-6.6/MUNCH_HISTORY.md).
