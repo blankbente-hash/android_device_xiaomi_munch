@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0
+import /vendor/etc/init/hw/init.munch.usb.rc
+
+on early-init
+    setprop sys.usb.controller a600000.usb
+    symlink /vendor/firmware_mnt /firmware
+    chown system graphics /sys/class/drm/card0/device/power/control
+
+on fs
+    mkdir /mnt/vendor/persist 0771 root system
+    start hwservicemanager
+    mount_all /vendor/etc/fstab.munch --early
+    chown root system /mnt/vendor/persist
+    chmod 0771 /mnt/vendor/persist
+    restorecon_recursive /mnt/vendor/persist
+    mkdir /mnt/vendor/persist/data 0700 system system
+    mkdir /mnt/vendor/persist/rfs 0770 root system
+    mkdir /mnt/vendor/persist/hlos_rfs 0770 root system
+    mkdir /mnt/vendor/persist/hlos_rfs/shared 0770 oem_2903 system
+    mkdir /mnt/vendor/persist/rfs/shared 0770 oem_2903 system
+    mkdir /mnt/vendor/persist/rfs/mdm 0770 oem_2903 system
+    mkdir /mnt/vendor/persist/rfs/mdm/mpss 0770 oem_2903 system
+    mkdir /mnt/vendor/persist/rfs/msm 0770 oem_2903 system
+    mkdir /mnt/vendor/persist/rfs/msm/mpss 0770 oem_2903 system
+    restorecon_recursive /mnt/vendor/persist/rfs
+    restorecon_recursive /mnt/vendor/persist/hlos_rfs
+
+on late-fs
+    mount_all /vendor/etc/fstab.munch --late
+
+on post-fs-data
+    mkdir /data/vendor/display 0770 system graphics
+    mkdir /data/vendor/wifi 0770 wifi wifi
+    mkdir /data/vendor/wifi/sockets 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa/sockets 0770 wifi wifi
+    mkdir /data/vendor/wifi/hostapd 0770 wifi wifi
+    mkdir /data/vendor/wifi/hostapd/ctrl 0770 wifi wifi
+    mkdir /data/vendor/bluetooth 0770 bluetooth bluetooth
+    mkdir /data/vendor/radio 0770 radio radio
+    mkdir /dev/socket/qmux_radio 0770 radio radio
+    chmod 2770 /dev/socket/qmux_radio
+    restorecon /dev/socket/qmux_radio
+    mkdir /dev/socket/netmgr 0750 radio radio
+    restorecon /dev/socket/netmgr
+    mkdir /data/vendor/netmgr 0770 radio radio
+    chmod 0770 /data/vendor/netmgr
+    mkdir /data/vendor/netmgr/recovery 0770 radio radio
+    write /data/vendor/netmgr/recovery/recovery_info ""
+    chown radio radio /data/vendor/netmgr/recovery/recovery_info
+    mkdir /data/vendor/mdmhelperdata 0770 root system
+    mkdir /data/vendor/tombstones 0771 system system
+    mkdir /data/vendor/tombstones/rfs 0771 system system
+    restorecon_recursive /data/vendor/mdmhelperdata
+    write /data/vendor/radio/copy_complete 1
+    chown radio radio /data/vendor/radio/copy_complete
+    chmod 0660 /data/vendor/radio/copy_complete
+    copy /vendor/radio/qcril_database/qcril.db /data/vendor/radio/qcril_prebuilt.db
+    chown radio radio /data/vendor/radio/qcril_prebuilt.db
+    chmod 0660 /data/vendor/radio/qcril_prebuilt.db
+    write /data/vendor/radio/prebuilt_db_support 1
+    chown radio radio /data/vendor/radio/prebuilt_db_support
+    chmod 0400 /data/vendor/radio/prebuilt_db_support
+    write /data/vendor/radio/db_check_done 1
+    chown radio radio /data/vendor/radio/db_check_done
+    chmod 0660 /data/vendor/radio/db_check_done
+
+on boot
+    chown system graphics /sys/class/backlight/ae94000.dsi.0/brightness
+    chown system graphics /sys/class/backlight/ae94000.dsi.0/bl_power
+    chown system camera /sys/class/leds/white:flash/brightness
+    chmod 0664 /sys/class/leds/white:flash/brightness

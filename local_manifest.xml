@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-  <remote name="munch-private" fetch="https://github.com/blankbente-hash/" />
-  <project name="android_kernel_xiaomi_sm8250" path="kernel/xiaomi/sm8250"
-           remote="munch-private" revision="66ea0535d691ecda64851b84e259ae3d74419c31" upstream="refs/heads/munch-6.6" />
-  <project name="android_device_xiaomi_munch" path="device/xiaomi/munch"
-           remote="munch-private" revision="refs/heads/android-17" />
-  <project name="android_vendor_xiaomi_munch" path="vendor/xiaomi/munch"
-           remote="munch-private" revision="18e5c672a664c7d9c88b39f47fc09157a52ae753" upstream="refs/heads/android-17" />
+    <!-- The three private checkouts are staged separately with git archive. -->
+    <project path="device/linaro/dragonboard" name="device/linaro/dragonboard"
+             remote="aosp" revision="52d8d570f0128a1a73370dc60451913c4893256c"
+             upstream="refs/tags/android-16.0.0_r4" />
 </manifest>
