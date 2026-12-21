@@ -8,6 +8,7 @@ describe an earlier RAM-only experiment. Do not run them for this target.
 
 Stage the matching lineage-23.2-munch-6.6 branches under device/xiaomi/munch,
 vendor/xiaomi/munch and kernel/xiaomi/sm8250 in a dedicated build root.
+Stage the private files listed in the vendor tree’s proprietary-blobs.mk.
 Before building run the vendor stage-firmware.py with your local firmware
 directory. Keep the staged files private. On a dedicated Ubuntu 24.04 guest,
 run build/setup-ubuntu.sh once, followed by build/lineage16.sh from this tree.
@@ -17,6 +18,7 @@ argument to retry from synced sources.
 
 ## Development limits
 
+The fstab marks userdata and metadata as formattable. Back up all data before testing.
 The standard Android ramdisk replaces trial init. Normal Android storage,
 A/B updates and AVB are enabled. These images can change real partitions.
 They are incompatible with existing PenguinOS keys and data. Do not flash

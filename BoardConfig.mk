@@ -6,7 +6,7 @@ TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-2a-dotprod
 TARGET_CPU_ABI := arm64-v8a
 TARGET_CPU_VARIANT := generic
-TARGET_CPU_VARIANT_RUNTIME := kryo385
+TARGET_CPU_VARIANT_RUNTIME := cortex-a76
 TARGET_BOARD_PLATFORM := sm8250
 TARGET_BOOTLOADER_BOARD_NAME := munch
 TARGET_NO_BOOTLOADER := true
@@ -30,6 +30,7 @@ BOARD_MKBOOTIMG_ARGS += --header_version 3 --dtb_offset $(BOARD_DTB_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --kernel_offset $(BOARD_KERNEL_OFFSET) --ramdisk_offset $(BOARD_RAMDISK_OFFSET) --tags_offset $(BOARD_KERNEL_TAGS_OFFSET)
 BOARD_KERNEL_CMDLINE := androidboot.hardware=munch androidboot.fstab_suffix=munch
 BOARD_KERNEL_CMDLINE += androidboot.boot_devices=soc@0/1d84000.ufshc androidboot.usbcontroller=a600000.usb
+BOARD_KERNEL_CMDLINE += androidboot.usbconfigfs=true androidboot.init_fatal_reboot_target=recovery
 BOARD_KERNEL_CMDLINE += firmware_class.path=/vendor/firmware mem_sleep_default=s2idle reboot=panic_warm
 BOARD_KERNEL_CMDLINE += pd_ignore_unused clk_ignore_unused sysctl.kernel.unprivileged_bpf_disabled=2
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
